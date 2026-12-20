@@ -34,5 +34,4 @@ public:
     size_t size() const { return nodes.size(); }
 
     size_t depth() const;         // nodes on the longest root-to-leaf path
-    size_t max_branching() const; // most actions at any node
 };

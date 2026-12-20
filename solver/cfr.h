@@ -1,8 +1,6 @@
 #pragma once
-// External-sampling MCCFR, for any game with the members listed below.
-// It knows nothing about poker: hold'em (AbstractGame) and Kuhn poker (KuhnGame)
-// both plug in. It's a template so each game gets its own fully inlined copy;
-// the inner loop runs billions of times, so virtual calls would cost real speed.
+// External-sampling MCCFR with periodic discounting, templated on the game
+// (AbstractGame for hold'em, KuhnGame) and on the storage type of the regret/strategy sums.
 
 #include <omp.h>
 
@@ -18,7 +16,7 @@
 #include "info_key.h"
 #include "info_sets.h"
 
-// A game G just needs these members (AbstractGame and KuhnGame both have them):
+// Members a game G must provide:
 //   Deal                                   one iteration's hidden info (e.g. everyone's cards)
 //   deal(Deal&, rng)                       sample a Deal
 //   root(), max_depth()                    start node; longest root-to-end path in nodes
@@ -27,7 +25,7 @@
 //   infoset(n, Deal) -> InfoKey            where the acting player's strategy lives
 //   utility(n, Deal, player)               at an end node: chips won by player
 //   num_slots()                            total size of the strategy arrays
-// Real: storage type of the regret/strategy sums (double or float). The traversal math is always double.
+// Real: storage type of the regret/strategy sums (double or float); traversal math is in double.
 template <class G, class Real = double>
 class CFR {
 public:
@@ -44,7 +42,7 @@ public:
     InfoSets<Real> infosets;
 
 private:
-    // Per-thread state: rng, the current deal, and per-depth scratch so the recursion never allocates.
+    // Per-thread rng, deal, and per-depth scratch buffers (the recursion doesn't allocate).
     struct ThreadBuff {
         std::mt19937 rng;
         typename G::Deal deal;
@@ -97,6 +95,8 @@ void CFR<G, Real>::train(const TrainParams& p) {
     for (size_t done = 0; done < p.iters;) {
         const size_t batch = std::min(p.iters_per_discount, p.iters - done);
 
+        // Threads update the shared sums without locks (Hogwild-style, common for MCCFR);
+        // concurrent updates to the same infoset can occasionally be lost.
         #pragma omp parallel num_threads(p.num_threads)
         {
             ThreadBuff& buff = buffs[omp_get_thread_num()];
@@ -110,7 +110,7 @@ void CFR<G, Real>::train(const TrainParams& p) {
         }
 
         done += batch;
-        infosets.cur_iter += static_cast<int>(batch);
+        infosets.cur_iter += static_cast<int64_t>(batch);
         infosets.discount(infosets.cur_iter);
     }
 }

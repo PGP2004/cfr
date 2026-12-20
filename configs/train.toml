@@ -1,7 +1,7 @@
 # Template for a training run:  build/train data/runs/<name> configs/train.toml
 # The file is copied into the run dir; resuming reads that copy, so edit this freely.
 
-abstraction = "data/abstractions/v1"   # directory written by build/abstraction
+abstraction = "data/abstractions/v1"   # directory written by build/clustering
 
 [game]
 starting_stack = 200

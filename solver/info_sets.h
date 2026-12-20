@@ -1,14 +1,14 @@
 #pragma once
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <random>
 #include <vector>
 
 #include "info_key.h"
 
-// The positive part of values[0..n), scaled to sum to 1; uniform if nothing is positive.
-// Math is done in double whatever the storage types are.
-// Regret matching uses it on regrets (current strategy); Policy uses it on strategy sums (average strategy).
+// The positive part of values[0..n) scaled to sum to 1, or uniform if nothing is positive.
+// Used for regret matching and for the average strategy.
 template <class In, class Out>
 void normalize_positive(const In* values, size_t n, Out* out) {
     double total = 0.0;
@@ -20,16 +20,14 @@ void normalize_positive(const In* values, size_t n, Out* out) {
 // Picks an index with probability probs[i].
 size_t sample_action(std::mt19937& rng, const std::vector<double>& probs);
 
-// CFR's mutable training state: cumulative regrets and strategy sums for every
-// infoset slot, plus iteration counters for discounting.
-// Real is the storage type of the two big arrays (double or float; see Precision in config.h).
-// These arrays dominate memory traffic in training, so their size is the speed knob.
+// Cumulative regrets and strategy sums for every infoset slot, plus the counters used for
+// discounting. Real is their storage type (double or float, see Precision in config.h).
 template <class Real>
 struct InfoSets {
     std::vector<Real> regret_sum;
     std::vector<Real> strategy_sum;
-    int last_discount_iter = 0;
-    int cur_iter = 0;
+    int64_t last_discount_iter = 0;
+    int64_t cur_iter = 0;
 
     explicit InfoSets(size_t num_slots) : regret_sum(num_slots, Real(0)), strategy_sum(num_slots, Real(0)) {}
 
@@ -42,7 +40,7 @@ struct InfoSets {
         normalize_positive(regret_sum.data() + ikey.offset, ikey.num_actions, output.data());
     }
 
-    void discount(int t);
+    void discount(int64_t t);
 };
 
 extern template struct InfoSets<double>;

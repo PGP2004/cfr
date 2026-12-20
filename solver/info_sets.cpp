@@ -46,7 +46,7 @@ size_t sample_action(std::mt19937& rng, const std::vector<double>& probs) {
 
 
 template <class Real>
-void InfoSets<Real>::discount(int t) {
+void InfoSets<Real>::discount(int64_t t) {
 
     if (t <= last_discount_iter) throw std::runtime_error("discount: t must exceed last_discount_iter");
 

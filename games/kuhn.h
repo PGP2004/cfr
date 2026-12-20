@@ -1,8 +1,7 @@
 #pragma once
 // Kuhn poker: a 3-card deck (J, Q, K), one card each, ante 1. Player 0 checks or
 // bets 1; facing a bet you fold or call; higher card wins at showdown.
-// Small enough to solve exactly (player 0's equilibrium value is -1/18), so it's
-// useful for checking that CFR converges correctly.
+// Its equilibrium value for player 0 is -1/18, which makes it a useful check for CFR.
 
 #include <algorithm>
 #include <array>

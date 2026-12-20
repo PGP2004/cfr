@@ -11,7 +11,7 @@ struct ClusterJob {
     AbstractionDir dir;
 };
 
-// One step of the abstraction pipeline (the list is in src/main.cpp). Each stage reads earlier stages'
+// One step of the clustering pipeline (the list is in main.cpp). Each stage reads earlier stages'
 // outputs from disk, so a stage whose outputs all exist is already done.
 struct Stage {
     const char* name;

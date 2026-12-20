@@ -1,4 +1,4 @@
-# Template for an abstraction:  build/abstraction data/abstractions/<name> configs/abstraction.toml
+# Template for an abstraction:  build/clustering data/abstractions/<name> configs/clustering.toml
 
 seed = 42
 

@@ -65,7 +65,9 @@ Action PolicyBot::act(const Betting& betting, const std::vector<uint8_t>& cards)
 
     std::discrete_distribution<size_t> pick(probs.begin(), probs.end());
     last_edge = pick(rng);
-    return legalize(node.actions[last_edge], betting);
+    Action played = legalize(node.actions[last_edge], betting);
+    if (played != node.actions[last_edge]) last_edge = nearest_edge(node.actions, played); // follow what was actually played
+    return played;
 }
 
 void PolicyBot::observe(const Betting& before, const Action& action) {

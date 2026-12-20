@@ -1,10 +1,8 @@
 #pragma once
-// The game the solver actually solves and the bot actually plays:
-//   action abstraction  - the betting tree built from the configured bet sizes
-//   card abstraction    - hands grouped into buckets per street
-//   infoset indexing    - where each (tree node, bucket)'s per-action values live in a flat array
-// Training (CFR) and playing (Policy) both go through this one object, so they
-// can never disagree about which array slot an infoset maps to.
+// The abstracted game that CFR solves and bots play:
+//   action abstraction - the betting tree for the configured bet sizes
+//   card abstraction   - per-street hand buckets
+//   infoset layout     - where each (tree node, bucket)'s per-action values live in a flat array
 
 #include <cstddef>
 #include <memory>
@@ -21,8 +19,7 @@
 #include "info_key.h"
 #include "layout.h"
 
-// One CFR iteration's cards, plus each player's hand_index on every street
-// (precomputed once per deal, since every infoset lookup needs one).
+// One CFR iteration's cards plus each player's hand index on every street.
 struct IndexedDeal {
     Deal deal;
     std::array<std::array<size_t, 4>, 2> hand_index; // [player][street]
@@ -75,7 +72,7 @@ public:
 
     GameConfig config;
     ActionTree tree;
-    std::shared_ptr<const CardBuckets> buckets; // large (river ~500MB) and read-only: shared between copies
+    std::shared_ptr<const CardBuckets> buckets; // shared between copies: the river table is ~250MB
     std::vector<size_t> offsets;                // per node: first slot of bucket 0
     size_t total_slots = 0;
 };

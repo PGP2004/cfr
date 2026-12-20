@@ -19,8 +19,7 @@ struct Indexer {
     Indexer& operator=(const Indexer&) = delete;
 };
 
-// The one hand-indexing convention used everywhere (clustering, training, bot).
-// Hole cards and board are separate rounds, so a street's index is:
+// Hand indexing used throughout. Hole cards and board are separate rounds:
 //   0 preflop {2}   1 flop {2,3}   2 turn {2,4}   3 river {2,5}
 // `cards` is hole cards followed by the board, as in Deal::cards.
 inline const Indexer& street_indexer(int street) {
