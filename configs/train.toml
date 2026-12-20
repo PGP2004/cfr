@@ -1,6 +1,23 @@
+# Template for a training run:  build/train data/runs/<name> configs/train.toml
+# The file is copied into the run dir; resuming reads that copy, so edit this freely.
+
+abstraction = "data/abstractions/v1"   # directory written by build/abstraction
+
+[game]
+starting_stack = 200
+big_blind = 2
+small_blind = 1
+
+[bet_sizes]   # pot fractions per street (0.33 = 1/3 pot)
+preflop = [0.5, 1.0]
+flop    = [0.33, 0.75, 1.5]
+turn    = [0.75, 1.5]
+river   = [0.75, 1.25]
+
 [train]
-train_iters = 10_000_000
+precision = "fp64"          # regret/strategy storage: "fp64" (double) or "fp32" (float, half the memory)
+iters = 10_000_000          # per invocation; resuming adds this many more
 iters_per_discount = 10_000
 num_threads = 8
 omp_chunk_sz = 256
-base_seed = 0
+seed = 0

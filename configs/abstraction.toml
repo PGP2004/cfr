@@ -1,0 +1,17 @@
+# Template for an abstraction:  build/abstraction data/abstractions/<name> configs/abstraction.toml
+
+seed = 42
+
+[river]
+clusters = 50
+max_iters = 100
+
+[turn]
+buckets = 20        # histogram bins for the river-strength CDFs
+clusters = 50
+max_iters = 100
+
+[flop]
+clusters = 50
+max_iters = 40
+center_support = 47

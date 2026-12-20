@@ -3,46 +3,55 @@ OMP := /opt/homebrew/opt/libomp
 
 CXXFLAGS := -std=c++20 -Wall -Wextra -g -O3 -march=native -funroll-loops -fno-math-errno \
     -Xpreprocessor -fopenmp -I$(OMP)/include \
-    -Icommon/include -Isolver/include -Ibot_arena/include -Iclustering/include \
+    -Icommon -Igames -Iabstraction -Isolver -Iarena \
     -Iexternal/tomlplusplus -Iexternal/hand-isomorphism/src
 
 LDFLAGS := -Lexternal/hand-isomorphism -lhand_index \
     -L$(OMP)/lib -lomp -Wl,-rpath,$(OMP)/lib
 
 OBJDIR := build/obj
+HANDLIB := external/hand-isomorphism/libhand_index.a
 obj = $(patsubst %.cpp,$(OBJDIR)/%.o,$(1))
 
-COMMON_SRCS := $(wildcard common/src/*.cpp)
-SOLVER_SRCS := $(filter-out solver/src/main.cpp,$(wildcard solver/src/*.cpp))
-ARENA_SRCS  := $(wildcard bot_arena/src/*.cpp)
-CLUST_SRCS  := $(wildcard clustering/src/*.cpp)
+# Folders in dependency order (each may use the ones above it)
+COMMON_SRCS := $(wildcard common/*.cpp)
+GAME_SRCS   := $(wildcard games/*.cpp)
+ABSGAME_SRCS:= abstraction/abstract_game.cpp abstraction/action_tree.cpp
+CLUST_SRCS  := $(filter-out $(ABSGAME_SRCS),$(wildcard abstraction/*.cpp))
+POLICY_SRCS := solver/policy.cpp
+SOLVER_SRCS := $(filter-out $(POLICY_SRCS),$(wildcard solver/*.cpp))
+ARENA_SRCS  := $(wildcard arena/*.cpp)
 
-COMMON_OBJS := $(call obj,$(COMMON_SRCS))
-LIB_OBJS    := $(COMMON_OBJS) $(call obj,$(SOLVER_SRCS))
-TRAIN_OBJS  := $(LIB_OBJS) $(call obj,solver/src/main.cpp)
-ARENA_OBJS  := $(LIB_OBJS) $(call obj,$(ARENA_SRCS))
-CLUST_OBJS  := $(COMMON_OBJS) $(call obj,$(CLUST_SRCS))
+# arena links only policy.o from solver/, never CFR
+PLAY_OBJS   := $(call obj,$(COMMON_SRCS) $(GAME_SRCS) $(ABSGAME_SRCS) $(POLICY_SRCS))
+TRAIN_OBJS  := $(PLAY_OBJS) $(call obj,$(SOLVER_SRCS))
+ARENA_OBJS  := $(PLAY_OBJS) $(call obj,$(ARENA_SRCS))
+CLUST_OBJS  := $(call obj,$(COMMON_SRCS) $(CLUST_SRCS))
 
 DEPS := $(sort $(TRAIN_OBJS) $(ARENA_OBJS) $(CLUST_OBJS))
 DEPS := $(DEPS:.o=.d)
 
-all: train arena clustering
+all: train abstraction arena
 
 train: build/train
 arena: build/arena
-clustering: build/clustering
+abstraction: build/abstraction
 
-build/train: $(TRAIN_OBJS)
+build/train: $(TRAIN_OBJS) | $(HANDLIB)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)
 
-build/arena: $(ARENA_OBJS)
+build/arena: $(ARENA_OBJS) | $(HANDLIB)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)
 
-build/clustering: $(CLUST_OBJS)
+build/abstraction: $(CLUST_OBJS) | $(HANDLIB)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)
+
+# Vendored hand-isomorphism library (C); built with its own Makefile.
+$(HANDLIB):
+	$(MAKE) -C external/hand-isomorphism libhand_index.a
 
 $(OBJDIR)/%.o: %.cpp
 	@mkdir -p $(dir $@)
@@ -53,4 +62,4 @@ clean:
 
 -include $(DEPS)
 
-.PHONY: all train arena clustering clean
+.PHONY: all train arena abstraction clean
