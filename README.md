@@ -4,8 +4,7 @@
 - OpenMP: `brew install libomp` (the Makefile expects `/opt/homebrew/opt/libomp`)
 - Notebooks: Python 3 with `numpy`, `pandas`, `matplotlib`, `jupyter`
 - Disk: ~1 GB per abstraction, ~100 MB per training run
-- Clustering takes hours
-- Linux is untested
+- Clustering can be kind of slow
 
 ## Usage
 
