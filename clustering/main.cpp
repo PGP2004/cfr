@@ -1,6 +1,6 @@
 // Usage:
-//   abstraction <out_dir> <config.toml>   start a new abstraction (the config is copied into out_dir)
-//   abstraction <out_dir>                 resume: finished stages are skipped
+//   clustering <out_dir> <config.toml>   start a new abstraction (the config is copied into out_dir)
+//   clustering <out_dir>                 resume: finished stages are skipped
 //
 // Paths are relative to the current directory; run from the repo root.
 
@@ -41,7 +41,7 @@ static std::vector<Stage> pipeline(const AbstractionDir& d) {
     };
 }
 
-static constexpr const char* USAGE = "usage: abstraction <out_dir> [config.toml]\n";
+static constexpr const char* USAGE = "usage: clustering <out_dir> [config.toml]\n";
 
 static void init_dir(const AbstractionDir& dir, const fs::path& config) {
     load_cluster_config(config); // validate before touching out_dir

@@ -16,7 +16,7 @@ void save_checkpoint(const RunDir& run, const AbstractGame& game, const InfoSets
     write_matrix(run.regret(), isets.regret_sum);
     write_matrix(run.strategy(), isets.strategy_sum);
     write_matrix(run.offsets(), game.offsets);
-    write_matrix(run.iters(), std::vector<int>{isets.last_discount_iter, isets.cur_iter});
+    write_matrix(run.iters(), std::vector<int64_t>{isets.last_discount_iter, isets.cur_iter});
 }
 
 template <class Real>
@@ -24,7 +24,7 @@ InfoSets<Real> load_checkpoint(const RunDir& run, const AbstractGame& game) {
     std::vector<size_t> offsets = load_matrix<size_t>(run.offsets());
     game.check_offsets(offsets, "checkpoint in " + run.root.string());
 
-    std::vector<int> iters = load_matrix<int>(run.iters());
+    std::vector<int64_t> iters = load_matrix<int64_t>(run.iters());
     if (iters.size() != 2) throw std::runtime_error("iters checkpoint should hold 2 values");
 
     InfoSets<Real> isets{0};

@@ -1,16 +1,10 @@
 #include "evaluator.h"
-#include <algorithm>
-#include <cstring>
-#include <stdexcept>
+
 #include <array>
 #include <cstdint>
-#include <string>
-#include <vector>
-#include <cctype>
+#include <cstring>
 
-//this whole file is Dark Bobby Magic:
-
-// Precompute straight masks
+// Rank bitmasks of every straight, highest first.
 static const uint16_t straight_masks[10] = {
     0b1111100000000,  // A-K-Q-J-T
     0b0111110000000,  // K-Q-J-T-9

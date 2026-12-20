@@ -1,7 +1,5 @@
 #pragma once
-// A trained strategy: the abstract game plus, for every infoset, the average
-// strategy (normalized strategy sums). Read-only; this is what bots play and
-// what reports inspect. Knows nothing about CFR.
+// A trained strategy: the abstract game plus the average strategy at every infoset.
 
 #include <filesystem>
 #include <span>
@@ -29,7 +27,7 @@ public:
     AbstractGame game;
 
 private:
-    std::vector<float> strategy; // average strategy, laid out like the strategy sums; float is plenty for probabilities
+    std::vector<float> strategy; // laid out like the strategy sums
 };
 
 // One row per starting hand (AA, AKs, AKo, ...) with the first-to-act action probabilities.

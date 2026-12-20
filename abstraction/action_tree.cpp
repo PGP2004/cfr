@@ -51,12 +51,6 @@ void fill_info(Node& node, const Betting& b) {
 
 } // namespace
 
-size_t ActionTree::max_branching() const {
-    size_t best = 0;
-    for (const Node& node : nodes) best = std::max(best, node.children.size());
-    return best;
-}
-
 // Nodes are created after their parents, so one pass in index order sees every parent first.
 size_t ActionTree::depth() const {
     std::vector<size_t> node_depth(nodes.size(), 1);

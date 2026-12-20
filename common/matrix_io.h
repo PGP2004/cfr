@@ -1,6 +1,6 @@
 #pragma once
-// The one binary file format: a MatrixHeader followed by num_rows * num_cols elements, row-major.
-// Every data file the project writes (buckets, clustering intermediates, checkpoints) uses it.
+// Binary matrix files: a MatrixHeader followed by num_rows * num_cols elements, row-major.
+// All data files (buckets, clustering intermediates, checkpoints) use this format.
 
 #include <cstdint>
 #include <filesystem>
@@ -30,7 +30,7 @@ struct MatrixHeader {
     }
 };
 
-// The only way headers get made: everything but the shape comes from T.
+// Header for a num_rows x num_cols matrix of T.
 template <typename T>
 MatrixHeader make_header(uint64_t num_rows, uint64_t num_cols) {
     static_assert(std::is_arithmetic_v<T>, "matrices hold arithmetic types only");
@@ -75,9 +75,8 @@ std::vector<T> load_matrix(const std::filesystem::path& path) {
     return load_matrix_and_header<T>(path).first;
 }
 
-// Streams a matrix to disk row by row, for outputs too big to hold in memory.
-// Writes to "<path>.tmp" and only renames it to <path> in close(), after checking
-// that exactly num_rows rows were written, so a file at <path> is always complete.
+// Writes a matrix row by row. Output goes to "<path>.tmp" and is renamed to <path> in close(),
+// after checking the row count, so a file at <path> is always complete.
 template <typename T>
 class MatrixWriter {
 public:

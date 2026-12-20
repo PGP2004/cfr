@@ -1,10 +1,8 @@
 #pragma once
-// Heads-up no-limit hold'em. A hand has two independent halves:
-//   Deal    - the random part: both players' hole cards and the board. Decided once, hidden.
-//   Betting - the public part: stacks, pot, whose turn, what's legal. Knows nothing about cards.
-// They only meet at showdown, where the Deal says who holds the better hand.
-// The solver relies on this split: it builds every Betting sequence once (the betting tree)
-// and samples a fresh Deal each iteration.
+// Heads-up no-limit hold'em, split into
+//   Deal    - both players' hole cards and the board, dealt up front
+//   Betting - stacks, pot, whose turn, legal actions (no cards)
+// The two only interact at showdown.
 
 #include <array>
 #include <cstdint>

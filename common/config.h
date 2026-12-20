@@ -1,6 +1,5 @@
 #pragma once
-// Plain settings structs + the functions that fill them from a .toml file.
-// config.cpp is the only file in the project that knows about toml.
+// Settings structs and their loaders. config.cpp is the only file that uses toml++.
 
 #include <cstddef>
 #include <cstdint>
@@ -23,11 +22,11 @@ struct TrainParams {
     uint32_t seed;
 };
 
-// Element type of CFR's big arrays (regret and strategy sums): the speed/precision knob.
+// Storage type of CFR's regret and strategy sums.
 enum class Precision { Fp64, Fp32 };
 
 struct TrainConfig {
-    std::filesystem::path abstraction; // directory written by build/abstraction
+    std::filesystem::path abstraction; // directory written by build/clustering
     GameConfig game;
     Precision precision;
     TrainParams train;

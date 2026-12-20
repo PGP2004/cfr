@@ -1,10 +1,9 @@
 #pragma once
-// The fixed file layout inside each output directory. This is the only place
-// that knows file names; everything else just passes a directory around.
+// File names inside each output directory.
 
 #include <filesystem>
 
-// Written by build/abstraction, read by the solver (only the *_assignments files).
+// Written by build/clustering, read by the solver (only the *_assignments files).
 struct AbstractionDir {
     std::filesystem::path root;
 

@@ -1,6 +1,6 @@
 #pragma once
-// A training run on disk: building it from its config, and saving/loading its checkpoint.
-// Everything is templated on Real, the storage type the run's config.toml picked (see Precision).
+// Building a training run from its config, and saving/loading its checkpoint.
+// Real is the run's storage precision (see Precision in config.h).
 
 #include <optional>
 
